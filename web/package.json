@@ -1,0 +1,8 @@
+{
+  "name": "tc-loop-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TC 생성-채점-재작성 루프 로컬 웹 인터페이스",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

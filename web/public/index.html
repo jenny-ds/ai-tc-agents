@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC 생성-채점-재작성 루프</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>TC 생성 · 채점 · 재작성 루프</h1>
+    <p class="sub">PRD를 넣으면 요소×유형 매트릭스로 TC를 만들고, 5개 기준으로 채점해 미달분을 최대 N회 재작성합니다.</p>
+  </div>
+  <div id="statusChips" class="chips"></div>
+</header>
+
+<div id="banner" class="banner hidden"></div>
+<div id="jobBar" class="banner warn hidden"></div>
+
+<section class="card" id="setup">
+  <div class="card-head">
+    <h2>1. 입력</h2>
+    <div class="row">
+      <label class="btn ghost">파일 불러오기<input id="file" type="file" accept=".md,.txt,.markdown" hidden></label>
+      <select id="runsSel" class="sel" title="저장된 실행 결과"><option value="">저장된 실행 불러오기…</option></select>
+    </div>
+  </div>
+  <textarea id="prd" spellcheck="false" placeholder="여기에 PRD / 기획서 / 화면 정의서 텍스트를 붙여넣으세요 (최대 8만 자)"></textarea>
+  <div class="count"><span id="prdCount">0자</span></div>
+
+  <div class="opts">
+    <label title=".claude/agents/tc-writer.md — 생성·재작성 담당">작성 에이전트 모델 (tc-writer)
+      <select id="writerModel" class="sel">
+        <option value="sonnet">Sonnet (권장·균형)</option>
+        <option value="haiku">Haiku (빠르고 사용량 적음)</option>
+        <option value="opus">Opus (정밀·사용량 큼)</option>
+      </select>
+    </label>
+    <label title=".claude/agents/tc-grader.md — 채점 담당">채점 에이전트 모델 (tc-grader)
+      <select id="graderModel" class="sel">
+        <option value="sonnet">Sonnet (권장·균형)</option>
+        <option value="haiku">Haiku (빠르고 사용량 적음)</option>
+        <option value="opus">Opus (정밀·사용량 큼)</option>
+      </select>
+    </label>
+    <label title=".claude/agents/tc-spec-checker.md — PRD 조항 대비 누락 점검">명세 점검 에이전트 모델 (tc-spec-checker)
+      <select id="checkerModel" class="sel">
+        <option value="sonnet">Sonnet (권장·균형)</option>
+        <option value="haiku">Haiku (빠르고 사용량 적음)</option>
+        <option value="opus">Opus (정밀·사용량 큼)</option>
+      </select>
+    </label>
+    <label>통과 총점 <input id="passTotal" type="number" min="1" max="100" value="80"></label>
+    <label>축별 하한 <input id="axisFloor" type="number" min="0" max="20" value="12"></label>
+    <label>최대 재작성 <input id="maxRounds" type="number" min="1" max="8" value="5"></label>
+    <label>동시 영역 <input id="concurrency" type="number" min="1" max="4" value="2"></label>
+    <label class="grow">대상 범위(선택) <input id="scope" type="text" placeholder="예: 회원가입, 검색만 (비우면 전체)"></label>
+  </div>
+  <div class="row end">
+    <span class="hint" id="runHint"></span>
+    <button id="cancelBtn" class="btn danger hidden" type="button">중단</button>
+    <button id="runBtn" class="btn primary" type="button">루프 실행</button>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="progress" class="on">진행</button>
+  <button data-tab="matrix">매트릭스</button>
+  <button data-tab="grades">채점 결과</button>
+  <button data-tab="final">최종 TC</button>
+  <button data-tab="summary">요약</button>
+</nav>
+
+<main>
+  <section id="tab-progress" class="tab"></section>
+  <section id="tab-matrix" class="tab hidden"></section>
+  <section id="tab-grades" class="tab hidden"></section>
+  <section id="tab-final" class="tab hidden"></section>
+  <section id="tab-summary" class="tab hidden"></section>
+</main>
+
+<dialog id="drawer"><div id="drawerBody"></div></dialog>
+<script src="/app.js"></script>
+</body>
+</html>
